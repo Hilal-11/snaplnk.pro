@@ -14,7 +14,7 @@
 [![Supabase](https://img.shields.io/badge/Supabase-Postgres-3ECF8E?logo=supabase&logoColor=white)](https://supabase.com)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
-[![GitHub stars](https://img.shields.io/github/stars/Hilal-11/snaplnk.io?style=social)](https://github.com/Hilal-11/snaplnk.io/stargazers)
+[![GitHub stars](https://img.shields.io/github/stars/Hilal-11/snaplnk.pro?style=social)](https://github.com/Hilal-11/snaplnk.pro/stargazers)
 
 [Live app](https://snaplnk.pro) · [Features](#-features) · [Screenshots](#-screenshots) · [Quick start](#-quick-start) · [Contributing](#-contributing) · [Roadmap](#-roadmap)
 
@@ -81,11 +81,11 @@
 ### 1. Clone and install
 
 ```bash
-git clone https://github.com/Hilal-11/snaplnk.io.git
+git clone https://github.com/Hilal-11/snaplnk.pro.git
 ```
 
 ```bash
-cd snaplnk.io && npm install
+cd snaplnk.pro && npm install
 ```
 
 ### 2. Configure environment
@@ -120,7 +120,7 @@ npx supabase link --project-ref your-project-ref
 npx supabase db push
 ```
 
-> ⚠️ **Known gap:** the core `links` and `click_events` tables and their RPC functions are not in the migrations yet, so a fresh database is incomplete. Adding them is [issue #18](https://github.com/Hilal-11/snaplnk.io/issues/18); help is very welcome.
+> ⚠️ **Known gap:** the core `links` and `click_events` tables and their RPC functions are not in the migrations yet, so a fresh database is incomplete. Adding them is [issue #18](https://github.com/Hilal-11/snaplnk.pro/issues/18); help is very welcome.
 
 ### 4. Run it
 
@@ -129,6 +129,10 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### 5. Admin panel (optional)
+
+Put your email in `ADMIN_EMAILS` and set `ADMIN_SESSION_SECRET` (32+ random characters, for example `openssl rand -base64 48`). Your account becomes an admin the next time you sign in, as long as the provider has verified that email. Remove the email to take admin access away.
 
 ### Scripts
 
@@ -140,6 +144,20 @@ Open [http://localhost:3000](http://localhost:3000).
 | `npm run lint` | Run ESLint |
 | `npm test` | Run the Vitest suite (260+ tests) |
 | `npm run test:watch` | Tests in watch mode |
+
+### Database tests
+
+`supabase/tests/` has Row Level Security checks that run the migrations on PGlite (Postgres in WebAssembly), so they need no Supabase project:
+
+```bash
+npm i --no-save @electric-sql/pglite@0.2.17
+```
+
+```bash
+node supabase/tests/bio_pages_rls.mjs supabase/migrations/20261111120000_bio_pages.sql
+```
+
+The PGlite setup only approximates Supabase, so check against `npx supabase start` before production.
 
 ---
 
@@ -160,7 +178,11 @@ Open [http://localhost:3000](http://localhost:3000).
 
 ---
 
-**Creating a link:** `POST /api/links` validates the destination URL, checks the custom alias against reserved words, generates a short code, renders the QR code, uploads it to Cloudinary and stores the link.
+## ⚙️ How it works
+
+- **Creating a link:** `POST /api/links` validates the destination URL, checks the custom alias against reserved words, generates a short code, renders the QR code, uploads it to Cloudinary and stores the link.
+- **Opening a short link:** `app/[shortCode]/route.ts` reads the link from the shared cache (60 seconds; links with a click limit are always read live), checks expiry and the click limit, and answers with a `302` redirect.
+- **Counting a click:** the click is recorded after the redirect has gone out, so visitors never wait for it. Browser prefetches are skipped, bots are stored but don't add to the click count, and unique visitors are counted with a keyed hash of IP and user agent, never the raw IP.
 
 ## 📁 Project structure
 
@@ -217,7 +239,7 @@ Rules when adding code:
 Contributions of every size are welcome: bug fixes, bio page templates, analytics charts, tests and docs.
 
 1. Read the **[contributing guide](CONTRIBUTING.md)** and our **[Code of Conduct](CODE_OF_CONDUCT.md)**.
-2. Pick an issue labelled **[`good first issue`](https://github.com/Hilal-11/snaplnk.io/labels/good%20first%20issue)** and comment that you're on it.
+2. Pick an issue labelled **[`good first issue`](https://github.com/Hilal-11/snaplnk.pro/labels/good%20first%20issue)** and comment that you're on it.
 3. Fork, branch, make your change, and check that `npm run lint` and `npm test` pass.
 4. Open a pull request using the template.
 
@@ -232,14 +254,14 @@ Found a security problem? Please follow the **[security policy](SECURITY.md)** a
 - [x] Bio pages with templates
 - [x] Click analytics (devices, countries, referrers)
 - [x] Tags, archive, trash, admin panel
-- [ ] [Password-protected links](https://github.com/Hilal-11/snaplnk.io/issues/16)
-- [ ] [Custom domains](https://github.com/Hilal-11/snaplnk.io/issues/31)
-- [ ] [QR code styling and SVG download](https://github.com/Hilal-11/snaplnk.io/issues/29)
-- [ ] [UTM builder](https://github.com/Hilal-11/snaplnk.io/issues/30)
-- [ ] [Public API with API keys](https://github.com/Hilal-11/snaplnk.io/issues/32)
-- [ ] [Bio page image uploads](https://github.com/Hilal-11/snaplnk.io/issues/33) and [view analytics](https://github.com/Hilal-11/snaplnk.io/issues/34)
+- [ ] [Password-protected links](https://github.com/Hilal-11/snaplnk.pro/issues/16)
+- [ ] [Custom domains](https://github.com/Hilal-11/snaplnk.pro/issues/31)
+- [ ] [QR code styling and SVG download](https://github.com/Hilal-11/snaplnk.pro/issues/29)
+- [ ] [UTM builder](https://github.com/Hilal-11/snaplnk.pro/issues/30)
+- [ ] [Public API with API keys](https://github.com/Hilal-11/snaplnk.pro/issues/32)
+- [ ] [Bio page image uploads](https://github.com/Hilal-11/snaplnk.pro/issues/33) and [view analytics](https://github.com/Hilal-11/snaplnk.pro/issues/34)
 
-See the full **[🗺️ Roadmap](https://github.com/Hilal-11/snaplnk.io/issues/38)**.
+See the full **[🗺️ Roadmap](https://github.com/Hilal-11/snaplnk.pro/issues/38)**.
 
 ---
 
@@ -247,7 +269,7 @@ See the full **[🗺️ Roadmap](https://github.com/Hilal-11/snaplnk.io/issues/3
 
 If Snaplnk is useful to you, **give it a star**. It helps more people find the project.
 
-[![Star on GitHub](https://img.shields.io/github/stars/Hilal-11/snaplnk.io?style=for-the-badge&logo=github)](https://github.com/Hilal-11/snaplnk.io/stargazers)
+[![Star on GitHub](https://img.shields.io/github/stars/Hilal-11/snaplnk.pro?style=for-the-badge&logo=github)](https://github.com/Hilal-11/snaplnk.pro/stargazers)
 
 ---
 
